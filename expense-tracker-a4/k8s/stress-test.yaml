@@ -1,0 +1,21 @@
+# Memory stress generator for the HPA test (not part of the application).
+# Keeps asking the web Service to make a pod hold 25 MB for 90 seconds.
+# Delete this pod to stop the stress test.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-stress
+  namespace: expense-a4
+spec:
+  restartPolicy: Never
+  containers:
+    - name: stress
+      image: curlimages/curl:8.11.1
+      command: ["sh", "-c"]
+      args:
+        - |
+          while true; do
+            curl -s "http://expense-web:8080/api/stress?mb=25&seconds=90"
+            echo
+            sleep 0.25
+          done

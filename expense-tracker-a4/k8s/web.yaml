@@ -1,0 +1,81 @@
+# Web server: replicas of the Expense Tracker image.
+# The HPA in hpa.yaml changes the replica count between 1 and 7.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: expense-web
+  namespace: expense-a4
+  labels:
+    tier: web
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      tier: web
+  template:
+    metadata:
+      labels:
+        tier: web
+    spec:
+      containers:
+        - name: expense-web
+          image: nigehbaan12/expense-tracker:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: expense-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi       # memory use is measured against this request
+            limits:
+              cpu: 500m
+              memory: 400Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+---
+# NodePort Service: shares incoming requests between all web pods
+# and opens the app on port 30090 of the Minikube node
+apiVersion: v1
+kind: Service
+metadata:
+  name: expense-web
+  namespace: expense-a4
+spec:
+  type: NodePort
+  selector:
+    tier: web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30090

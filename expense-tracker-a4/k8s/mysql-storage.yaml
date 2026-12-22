@@ -1,0 +1,34 @@
+# PersistentVolume: 2 GiB on the Minikube node for the MySQL data files
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: expense-mysql-pv
+  labels:
+    volume: expense-mysql
+spec:
+  storageClassName: local-manual
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /data/expense-mysql
+    type: DirectoryOrCreate
+---
+# PersistentVolumeClaim: MySQL asks for 2 GiB and binds to the volume above
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data
+  namespace: expense-a4
+spec:
+  storageClassName: local-manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  selector:
+    matchLabels:
+      volume: expense-mysql

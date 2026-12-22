@@ -1,0 +1,30 @@
+# Everything for this assignment lives in the expense-a4 namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: expense-a4
+---
+# Settings for the web server (not secret)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: expense-config
+  namespace: expense-a4
+data:
+  DB_HOST: mysql                  # name of the MySQL Service
+  DB_PORT: "3306"
+  DB_NAME: expensedb
+  STUDENT: "Farheen Anwar (SP23-BAI-013)"
+  MAX_HOLD_MB: "200"              # most memory one pod may hold during the stress test
+---
+# MySQL passwords, used by both the database and the web server
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysql-secret
+  namespace: expense-a4
+type: Opaque
+stringData:
+  MYSQL_ROOT_PASSWORD: rootpass123
+  DB_USER: expense
+  DB_PASSWORD: expense123

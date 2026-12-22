@@ -1,0 +1,26 @@
+# Horizontal Pod Autoscaler: 1 to 7 web replicas, aiming to keep average
+# memory use at 70% of each pod's 256Mi request (about 179Mi)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: expense-web-hpa
+  namespace: expense-a4
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: expense-web
+  minReplicas: 1
+  maxReplicas: 7
+  metrics:
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+    scaleDown:
+      stabilizationWindowSeconds: 45   # wait 45 s of low memory before removing pods
