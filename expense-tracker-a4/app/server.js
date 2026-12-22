@@ -23,6 +23,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || "expensedb",
   connectionLimit: 5,
   connectTimeout: 5000,
+  allowPublicKeyRetrieval: true, // MySQL 8 sends its public key for the password login
 });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
